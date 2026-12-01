@@ -13,11 +13,11 @@ Metric naming: in this repo `IER` = **missed** keys and `DER` = **extra** keys.
 | [06](06-bigru2x360-ln/README.md) | BiGRU 2×360 | ✓ | 3e-3 | 1.0 | 5.26M | ep 5 | 36.77 | 11.81 | 21.87 | 3.10 | no |
 | [04](04-bigru-ln/README.md) | BiGRU 1×256 | ✓ | 3e-3 | 1.0 | 2.03M | ep 7 | 33.54 | 10.52 | 19.38 | 3.63 | no |
 | [07](07-tds2-bigru2x224-ln/README.md) | TDS×2 → BiGRU 2×224 | ✓ | 3e-3 | 1.0 | 5.10M | ep 7 | 22.82 | 4.56 | 15.42 | 2.84 | no |
-| TDS baseline (teammate) | TDS conv ×4 | – | 1e-3 | – | 5.29M | – | 21.80 | 6.03* | 14.16 | 1.62* | ~100 ms lookahead |
+| TDS baseline (teammate) | TDS conv ×4 | – | 1e-3 | – | 5.29M | – | 21.80 | 6.03 | 14.16 | 1.62 | ~100 ms lookahead |
 | [08](08-bigru2x360-ln-lr1e-3/README.md) | **BiGRU 2×360** | ✓ | **1e-3** | 1.0 | 5.26M | ep 5 | **17.12** | **3.94** | **11.12** | 2.06 | no |
 | [09](09-tds2-bigru2x224-ln-lr1e-3/README.md) | **TDS×2 → BiGRU 2×224** | ✓ | **1e-3** | 1.0 | 5.10M | ep 6 | **17.01** | 2.57 | 12.25 | 2.19 | no |
 
-\*The teammate's missed/extra columns still need checking against `val/IER`/`val/DER`.
+TDS missed/extra confirmed by the teammate as `val/IER`/`val/DER` (same convention as this repo).
 
 ## Findings so far
 

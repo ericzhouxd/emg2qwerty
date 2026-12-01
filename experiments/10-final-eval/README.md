@@ -49,9 +49,9 @@ console output is in `run<NN>_<decoder>_<split>.log`, and start/end times are in
 | 03 | GRU 1×256, no LN | greedy | 67.57 | 73.29 | 68.90 | 4.39 | 0.00 |
 | 02 | GRU 1×256 + LN | greedy | 50.22 | 81.13 | 78.86 | 2.27 | 0.00 |
 | 01 | GRU 1×256, defaults | greedy | 99.71 | 100.00 | 100.00 | 0.00 | 0.00 |
-| TDS (teammate) | TDS conv ×4 | greedy | 21.80 | 24.01 | 5.10* | 16.90 | 2.01* |
+| TDS (teammate) | TDS conv ×4 | greedy | 21.80 | 24.01 | 5.10 | 16.90 | 2.01 |
 
-\*Teammate's missed/extra columns, to be checked against `test/IER`/`test/DER`.
+TDS missed/extra: confirmed by the teammate as `test/IER`/`test/DER` (same convention as this repo).
 
 ### Observations
 

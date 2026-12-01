@@ -58,12 +58,12 @@ The prediction was that conv blocks fix *which key* (TDS's strength) and the BiG
 
 | Model | Params | CER | Missed (whether) | Wrong (which) | Extra |
 |---|---|---|---|---|---|
-| TDS baseline | 5.29M | 21.80 | 6.03* | **14.16** | 1.62* |
+| TDS baseline | 5.29M | 21.80 | 6.03 | **14.16** | 1.62 |
 | BiGRU 1×256 (run 04) | 2.03M | 33.54 | 10.52 | 19.38 | 3.63 |
 | BiGRU 2×360 (run 06) | 5.26M | 36.77 | 11.81 | 21.87 | 3.10 |
 | **TDS×2 → BiGRU 2×224 (run 07)** | 5.10M | **22.82** | **4.56** | 15.42 | 2.84 |
 
-\*Teammate's columns, to be checked against `val/IER` / `val/DER`.
+TDS missed/extra confirmed by the teammate as `val/IER`/`val/DER` (same convention as this repo).
 
 - **Missed keys: the hybrid beats every model**, including TDS (4.6 vs 6.0*). That's the BiGRU's long context.
 - **Wrong keys: the hybrid is close to TDS** (15.4 vs 14.2) and far below any pure GRU (19–25). That's the conv blocks.

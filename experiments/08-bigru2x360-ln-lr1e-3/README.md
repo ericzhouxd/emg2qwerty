@@ -50,12 +50,12 @@ Per-epoch numbers: [`val_metrics_per_epoch.csv`](val_metrics_per_epoch.csv).
 
 | Model | Params | Peak LR | CER | Missed | Wrong | Extra |
 |---|---|---|---|---|---|---|
-| TDS baseline | 5.29M | 1e-3 | 21.80 | 6.03* | 14.16 | 1.62* |
+| TDS baseline | 5.29M | 1e-3 | 21.80 | 6.03 | 14.16 | 1.62 |
 | BiGRU 2×360 (run 06) | 5.26M | 3e-3 | 36.77 | 11.81 | 21.87 | 3.10 |
 | TDS×2 → BiGRU 2×224 (run 07) | 5.10M | 3e-3 | 22.82 | 4.56 | 15.42 | 2.84 |
 | **BiGRU 2×360 (run 08)** | 5.26M | **1e-3** | **17.12** | **3.94** | **11.12** | 2.06 |
 
-\*Teammate's columns, to be checked against `val/IER` / `val/DER`.
+TDS missed/extra confirmed by the teammate as `val/IER`/`val/DER` (same convention as this repo).
 
 ## Observations
 
