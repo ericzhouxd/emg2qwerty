@@ -1,0 +1,223 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{adjustbox,caption,placeins,needspace}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false}
+\captionsetup[table]{position=top,skip=5pt}
+\setlist[itemize]{leftmargin=*,itemsep=3pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\titleformat{\paragraph}[runin]{\normalfont\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{8pt}{0.55em}
+\newcommand{\finding}[1]{\par\Needspace{4\baselineskip}\medskip\noindent\textbf{#1}\par\nobreak\smallskip\noindent}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+
+\title{EC ENGR C147A Final Project}
+\author{Xingyang Wang}
+\date{December 2026}
+
+% All numbers come from experiments/01-sampling-rate/results.csv, produced by
+% scripts/run_sampling_rate.sh + scripts/collect_results.py.
+% Every run: TDS encoder, 40 epochs, seed 1501, batch 32, 4 s windows,
+% identical augmentation. Only the rate of the front end changes.
+% Band energies come from scripts/freq_band_energy.py.
+
+\newcommand{\projectfigure}[1]{%
+  \IfFileExists{figures/#1.tex}{\begin{adjustbox}{max width=\linewidth}\input{figures/#1.tex}\end{adjustbox}}{%
+    \fbox{\texttt{Missing figure: \detokenize{#1.tex}}}}%
+}
+
+\begin{document}
+
+\maketitle
+
+\section{Sampling Rate}
+\label{sec:sampling-rate}
+
+\subsection{Question}
+
+The baseline samples the wrist bands at 2\,kHz and keeps the window up to
+1\,kHz, but 99\% of the sEMG energy lies below 500\,Hz
+(Section~\ref{sec:rate-results}, Figure~\ref{fig:band-energy}). If the front
+end is oversampled by a factor of four, how far can the sampling rate be
+lowered before decoding degrades, and does the degradation come from losing
+high-frequency content or from aliasing? I answer this with the TDS baseline
+as a fixed backbone and change only the rate of the preprocessing.
+
+\subsection{Method}
+
+\paragraph{What is held fixed.}
+A naive way to lower the rate is to shrink \texttt{nfft}, which shortens the
+analysis window and changes the time resolution at the same time as the
+bandwidth. To keep the comparison interpretable I fix the two quantities that
+a shorter window would move:
+\begin{itemize}
+  \item the analysis window stays at 32\,ms, so the frequency resolution stays
+  $\Delta f = 1/0.032\,\text{s} = 31.25$\,Hz at every rate;
+  \item the frame rate stays at 125\,Hz, since the hop is set to $f_s/125$.
+  Every configuration therefore produces 622 frames per window, exactly as the
+  baseline does, and the encoder emits the same $T_{\text{out}}=498$ frames.
+\end{itemize}
+Concretely, the raw 2\,kHz signal is low-pass filtered and then decimated by
+$2000/f_s$ with the polyphase filter of SciPy. The spectrogram uses
+$n_{\text{fft}} = 0.032 f_s$ and a hop of $f_s/125$, that is 64, 32, 16, 8 and 4
+samples at 2000, 1000, 500, 250 and 125\,Hz. The number of bins therefore
+falls from 33 to 17, 9, 5 and 3, and \texttt{in\_features} from 528 to 272, 144,
+80 and 48, which leaves 5.29, 5.10, 5.00, 4.95 and 4.92\,M parameters. The
+encoder, the loss, the augmentation, the augmentation magnitudes in physical
+units and the CTC alignment problem are identical across rows.
+
+\paragraph{Anti-aliasing control.}
+Lowering the rate removes everything above the new Nyquist frequency, and a
+plain decimation would additionally fold that removed band back into the
+retained one. To separate the two effects I run three of the rates twice, once
+with the polyphase filter of \texttt{resample\_poly} and once with plain
+decimation ($x[::\!2000/f_s]$). The gap between the two curves measures what
+aliasing costs.
+
+\paragraph{Fixed settings.}
+40 epochs, seed 1501, batch size 32, 4\,s windows, the baseline's
+augmentation (band rotation, temporal jitter of up to 60\,ms in physical time,
+SpecAugment with 3 time masks of 25 frames and 2 frequency masks of 4 bins),
+Adam at $10^{-3}$ with a 10-epoch linear warmup and cosine decay, greedy CTC
+decoding, and the checkpoint with the lowest validation CER. Test is decoded
+once per configuration, as a whole session, and was not used for any choice.
+Validation decodes 4\,s windows, as in training.
+
+\subsection{Results}
+\label{sec:rate-results}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.49\linewidth}
+    \centering
+    \resizebox{\linewidth}{!}{\input{figures/fig_band_energy}}
+    \\(a) energy spectrum of the training split
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.49\linewidth}
+    \centering
+    \resizebox{\linewidth}{!}{\input{figures/fig_rate_cer}}
+    \\(b) test CER against sampling rate
+  \end{minipage}
+  \caption{(a) Average log-spectrogram power per 31.25\,Hz band over 320 windows
+  from the 16 training sessions (199{,}040 frames). The spectrum peaks at
+  62--94\,Hz; 98.9\% of the energy is below 500\,Hz, 92.8\% below 250\,Hz,
+  73.2\% below 125\,Hz and 35.1\% below 62.5\,Hz. Dashed lines mark the Nyquist
+  frequency of the four reduced rates. (b) Test CER against the rate: solid is
+  the main curve with an anti-aliasing filter, dashed decimates without one, and
+  the star is the second seed at 500\,Hz (26.2 vs.\ 27.0).}
+  \label{fig:band-energy}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Sampling-rate sweep, best checkpoint per run, greedy decoding, all
+  values in percent. Validation uses 4\,s windows; test decodes the whole
+  session. Missed, wrong and extra keys are the test decomposition (the
+  repository calls missed \texttt{IER} and extra \texttt{DER}). The first row is
+  a rerun of the baseline configuration.}
+  \label{tab:rate-sweep}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcrrrrrrr}
+    \toprule
+    Run & $f_s$ (Hz) & Bins & Val CER & Test CER & Missed & Wrong & Extra \\
+    \midrule
+    fs2000        & 2000 & 33 & 21.56 & 23.38 & 6.18 & 15.54 & 1.66 \\
+    fs1000        & 1000 & 17 & 23.57 & 24.31 & 7.69 & 14.89 & 1.73 \\
+    fs500         &  500 &  9 & 25.59 & 26.99 & 6.51 & 18.20 & 2.29 \\
+    fs250         &  250 &  5 & 35.69 & 35.79 & 12.21 & 21.74 & 1.84 \\
+    fs125         &  125 &  3 & 83.72 & 81.91 & 77.63 & 4.28 & 0.00 \\
+    \midrule
+    fs500, seed 7 &  500 &  9 & 25.50 & 26.22 & 7.33 & 17.05 & 1.84 \\
+    \midrule
+    fs1000, plain & 1000 & 17 & 23.57 & 24.10 & 6.94 & 15.24 & 1.92 \\
+    fs500, plain  &  500 &  9 & 26.72 & 27.04 & 7.74 & 17.59 & 1.71 \\
+    fs250, plain  &  250 &  5 & 36.26 & 35.83 & 13.23 & 20.99 & 1.62 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+The first row of Table~\ref{tab:rate-sweep} is a rerun of the baseline
+configuration on the same split; it reaches 21.56 on validation and 23.38 on
+test, against 21.80 and 24.01 reported by the baseline run of the team. The
+two agree to within the seed-to-seed spread, so the sweep is measured on a
+setup that reproduces the reference. Test CER then grows from 23.4 to 24.3,
+27.0, 35.8 and 81.9 as the rate falls through 1000, 500, 250 and 125\,Hz
+(Figure~\ref{fig:band-energy}b).
+
+\subsection{Findings}
+
+\finding{1. Halving the rate is nearly free, but not exactly free.}
+$f_s=1000$\,Hz keeps 98.9\% of the sEMG energy
+(Figure~\ref{fig:band-energy}) and costs 0.9 points of test CER. On validation
+the same configuration is 2.0 points worse, which is larger than the
+seed-to-seed spread we measured (0.09 on validation, 0.77 on test at
+$f_s=500$). The honest reading is that the second half of the 0--1000\,Hz band
+carries little decodable information but not literally zero, and that one seed
+per configuration cannot resolve a two-point difference.
+
+\finding{2. The curve bends where the retained band starts to cut into the
+spectrum, and breaks one step later.}
+The energy that is thrown away above the new Nyquist limit is 1.1\% of the
+total at 1000\,Hz, 7.2\% at 500\,Hz, 26.8\% at 250\,Hz and 64.9\% at
+125\,Hz. The CER increase over the same steps is $+0.9$, $+2.7$, $+8.8$ and
+$+46.1$ points, so CER grows much faster than the discarded energy. The
+500\,Hz row is still usable for a practical device (27.0 vs.\ 23.4, and only
+9 instead of 33 frequency bins per frame), while 250\,Hz loses almost a third
+of the spectrum and 125\,Hz leaves three bins, which is not enough to localize
+a keystroke at all.
+
+\finding{3. Aliasing is not the mechanism; the loss is genuinely lost
+information.} Plain decimation folds 250--1000\,Hz back into the retained band,
+which adds 7.2\% of the total energy as fold-over at $f_s=500$ and 26.8\% at
+$f_s=250$. The measured differences are $+0.05$ and $+0.04$ points of test CER,
+and at $f_s=1000$ the unfiltered run is even 0.2 points better. Within the
+resolution of one seed per cell, an anti-aliasing filter makes no difference on
+this data. This is a useful engineering result: a wearable front end can
+decimate with a plain subsample instead of a polyphase filter, which removes
+power and area from the acquisition chain.
+
+\finding{4. The removed band first carries key identity, then event
+detection.} Lowering the rate leaves the frame rate, and therefore the ability
+to place a key in time, untouched, so the two error types separate the two
+roles of the spectrum. From 2000 to 500\,Hz wrong keys rise by 2.7 points
+(15.5 to 18.2) while missed keys stay flat (6.2 to 6.5): the band above
+250\,Hz mainly tells the model \emph{which} key was pressed. At 250\,Hz missed
+keys also double (6.5 to 12.2), so the 125--250\,Hz band additionally contributes
+to detecting \emph{that} a key was pressed. At 125\,Hz the model does not degrade
+gracefully but collapses: missed keys jump to 77.6, wrong keys fall below the
+baseline to 4.3 and extra keys to 0.0, which is the signature of a model that
+emits almost nothing. Three frequency bins are apparently too few for the front
+end to detect key events at all, the same all-blank failure mode that the
+recurrent experiments of the team document at an unsuitable learning rate.
+
+\subsection{Limitations}
+\begin{itemize}
+  \item One seed per configuration except $f_s=500$\,Hz (second seed, seed 7),
+  where the spread is 0.09 on validation and 0.77 on test. Differences smaller
+  than about one point on test are therefore not resolved, which is why the
+  1000\,Hz row is reported as ``nearly free'' rather than free.
+  \item The 40-epoch budget is not retuned per rate. Lower rates have fewer
+  input features and train marginally faster, so part of the gap at 500\,Hz
+  could be a budget artifact rather than an information effect. The ordering of
+  the rates is too large to be explained by this, but the exact size of each
+  step is not identified.
+  \item Only one subject and one test session. The test CER carries
+  session-specific variance that one seed cannot average out, and the 125\,Hz
+  collapse is a single observation.
+  \item Decimating with a filter is cheap at training time but its hardware cost
+  is not measured; we only argue that it is unnecessary, not that skipping it
+  saves a quantified amount of energy.
+\end{itemize}
+
+\end{document}
