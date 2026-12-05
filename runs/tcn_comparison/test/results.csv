@@ -1,0 +1,2 @@
+split,decoder,CER_pct,missed_pct,wrong_pct,extra_pct
+test,beam_lm,8.86103343963623,2.2044520378112793,5.727252960205078,0.9293278455734253
