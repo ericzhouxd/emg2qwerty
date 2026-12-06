@@ -1,0 +1,34 @@
+{
+  "winner": {
+    "variant": "dilated",
+    "checkpoint": "/home/ojin/emg2qwerty/runs/tcn_comparison/dilated/train/checkpoints/epoch=39-step=4800.ckpt",
+    "decoder": "beam_lm",
+    "validation_CER": 13.003987312316895
+  },
+  "candidates": [
+    {
+      "variant": "dilated",
+      "checkpoint": "/home/ojin/emg2qwerty/runs/tcn_comparison/dilated/train/checkpoints/epoch=39-step=4800.ckpt",
+      "decoder": "greedy",
+      "validation_CER": 19.53921127319336
+    },
+    {
+      "variant": "dilated",
+      "checkpoint": "/home/ojin/emg2qwerty/runs/tcn_comparison/dilated/train/checkpoints/epoch=39-step=4800.ckpt",
+      "decoder": "beam_lm",
+      "validation_CER": 13.003987312316895
+    },
+    {
+      "variant": "control",
+      "checkpoint": "/home/ojin/emg2qwerty/runs/tcn_comparison/control/train/checkpoints/epoch=39-step=4800.ckpt",
+      "decoder": "greedy",
+      "validation_CER": 36.81878662109375
+    },
+    {
+      "variant": "control",
+      "checkpoint": "/home/ojin/emg2qwerty/runs/tcn_comparison/control/train/checkpoints/epoch=39-step=4800.ckpt",
+      "decoder": "beam_lm",
+      "validation_CER": 23.19450569152832
+    }
+  ]
+}
