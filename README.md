@@ -3,6 +3,24 @@
 
 This course project is built upon the emg2qwerty work from Meta. The first section of this README provides some guidance for working with the repo and contains a running list of FAQs. **Note that the rest of the README is from the original repo and we encourage you to take a look at their work.**
 
+## Our project: where each result lives
+
+Team: Oscar Jin, Eric Zhou, Xingyang Wang. Subject 89335547, prescribed split
+(`config/user/single_user.yaml`). In the result files, `IER` = missed keys and `DER` = extra keys.
+
+| Result in the write-up | Code and config | Recorded results | How to rerun |
+|---|---|---|---|
+| GRU / BiGRU / TDS→BiGRU hybrid (runs 01–09) | `emg2qwerty/lightning.py`, `emg2qwerty/modules.py`, `config/model/gru_ctc.yaml` | `experiments/SUMMARY.md`, one folder per run in `experiments/01-gru` … `09-*` | command in each run's `README.md` |
+| Blank-collapse diagnosis | `experiments/01-gru/memorization/` | `experiments/01-gru/memorization_test.md` | command in that file |
+| Final validation/test evaluation, beam + LM | `experiments/10-final-eval/eval.sh` | `experiments/10-final-eval/README.md` and logs | `eval.sh <run> <decoder> <split>` |
+| BiLSTM | `scripts/run_bilstm.py`, `config/model/bilstm_ctc.yaml` | `experiments/bilstm_*.csv` | `BILSTM.md` |
+| Conformer | `emg2qwerty/conformer_ctc.py`, `scripts/run_conformer.py`, `config/model/conformer_ctc.yaml` | `experiments/conformer_*.csv` | `CONFORMER.md` |
+| TCN, dilated vs. control | `emg2qwerty/tcn_ctc.py`, `scripts/tcn_stage.py`, `scripts/tcn_compare.py`, `config/model/tcn_*.yaml` | `runs/tcn_comparison/` | `python -m scripts.tcn_stage --help` |
+| Windowed vs. continuous validation, decoder ablation | `experiments/validation_audits/replay.py`, `beam_replay.cjs` | `experiments/validation_audits/results.csv` | `experiments/validation_audits/README.md` |
+| BiGRU scored on continuously decoded validation | `experiments/11-continuous-val/eval_continuous.py` | `experiments/11-continuous-val/results.csv` | `experiments/11-continuous-val/README.md` |
+| Sampling rate | `emg2qwerty/transforms.py` (`Downsample`), `config/transforms/downsample.yaml`, `scripts/run_sampling_rate.sh` | `experiments/01-sampling-rate/`, `experiments/00-freq-band-energy/` | `experiments/01-sampling-rate/README.md` |
+| Figures for the recurrent runs | `scripts/plot_recurrent.py` | `writeup/figures/` | `python scripts/plot_recurrent.py` |
+
 ## Guiding Tips + FAQs
 _Last updated 2/13/2025_
 - Read through the Project Guidelines to ensure that you have a clear understanding of what we expect
