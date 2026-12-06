@@ -11,6 +11,7 @@ from typing import Any, TypeVar
 import numpy as np
 import torch
 import torchaudio
+from scipy.signal import resample_poly
 
 
 TTransformIn = TypeVar("TTransformIn")
@@ -152,6 +153,41 @@ class TemporalAlignmentJitter:
             right = right[-offset:]
 
         return torch.stack([left, right], dim=self.stack_dim)
+
+
+@dataclass
+class Downsample:
+    """Resamples the time axis of a (T, ...) tensor to a lower sampling rate.
+
+    Reduces the sampling rate by an integer factor, either with a polyphase
+    anti-aliasing filter (``anti_alias=True``) or by plain decimation, which
+    folds the high frequencies above the new Nyquist limit back into band.
+
+    Args:
+        source_rate (int): Sampling rate of the input in Hz. (default: 2000)
+        target_rate (int): Sampling rate to resample to in Hz. Must divide
+            ``source_rate``. (default: 2000)
+        anti_alias (bool): Whether to low-pass filter before decimating.
+            (default: True)
+    """
+
+    source_rate: int = 2000
+    target_rate: int = 2000
+    anti_alias: bool = True
+
+    def __post_init__(self) -> None:
+        assert self.source_rate % self.target_rate == 0, "rate must divide source_rate"
+        self.factor = self.source_rate // self.target_rate
+
+    def __call__(self, tensor: torch.Tensor) -> torch.Tensor:
+        if self.factor == 1:
+            return tensor
+        x = tensor.numpy()
+        if self.anti_alias:
+            x = resample_poly(x, 1, self.factor, axis=0)
+        else:
+            x = x[:: self.factor]
+        return torch.as_tensor(np.ascontiguousarray(x), dtype=tensor.dtype)
 
 
 @dataclass

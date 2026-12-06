@@ -1,0 +1,17 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=4.4cm,
+  xlabel={frequency (Hz)}, ylabel={mean power (dB)},
+  xmin=0, xmax=1000, ymin=-2, ymax=38,
+  grid=major, grid style={gray!20},
+  tick label style={font=\scriptsize}, label style={font=\small},
+]
+\addplot[thick, blue!70!black] coordinates {(0.00,20.155) (31.25,30.205) (62.50,34.395) (93.75,34.145) (125.00,32.184) (156.25,29.588) (187.50,27.459) (218.75,26.076) (250.00,24.798) (281.25,23.309) (312.50,21.649) (343.75,19.998) (375.00,18.455) (406.25,17.087) (437.50,16.016) (468.75,15.189) (500.00,14.417) (531.25,13.619) (562.50,12.779) (593.75,11.852) (625.00,10.870) (656.25,9.829) (687.50,8.788) (718.75,7.850) (750.00,7.021) (781.25,6.352) (812.50,5.839) (843.75,5.428) (875.00,5.091) (906.25,4.860) (937.50,4.667) (968.75,4.546) (1000.00,4.495)};
+\addplot[dashed, gray, domain=0:38, samples=2] coordinates {(500,0)(500,38)};
+\addplot[dashed, gray, domain=0:38, samples=2] coordinates {(250,0)(250,38)};
+\addplot[dashed, gray, domain=0:38, samples=2] coordinates {(125,0)(125,38)};
+\node[font=\scriptsize, gray, rotate=90, anchor=south] at (axis cs:505,20) {Nyquist 1000 Hz};
+\node[font=\scriptsize, gray, rotate=90, anchor=south] at (axis cs:255,20) {500 Hz};
+\node[font=\scriptsize, gray, rotate=90, anchor=south] at (axis cs:130,20) {250 Hz};
+\end{axis}
+\end{tikzpicture}
