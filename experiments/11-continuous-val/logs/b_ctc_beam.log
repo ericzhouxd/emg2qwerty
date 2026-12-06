@@ -1,0 +1,1 @@
+{"condition": "b", "split": "val", "decoder": "ctc_beam", "segments": 1, "input_samples": 1699895, "ref_chars": 4524, "pred_chars": 4466, "edits": 354, "missed": 84, "wrong": 244, "extra": 26, "CER": 7.8249, "missed_pct": 1.8568, "wrong_pct": 5.3935, "extra_pct": 0.5747}
