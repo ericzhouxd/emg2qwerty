@@ -1,0 +1,13 @@
+model,protocol,decoder,source,edits,reference_chars,CER_pct,min_extra_keys,max_extra_keys
+conformer,windows,greedy,gpu_archive,1383,4514,30.638015,,
+conformer,windows,greedy,cpu_replay,1382,4514,30.615862,,
+conformer,unpadded,greedy,cpu_replay,1160,4514,25.697829,,
+conformer,matched,greedy,cpu_replay,823,4514,18.232167,31,46
+conformer,full,greedy,cpu_replay,823,4524,18.191866,31,46
+bilstm,windows,greedy,gpu_archive,789,4514,17.478954,,
+bilstm,windows,greedy,cpu_replay,789,4514,17.478954,,
+bilstm,matched,greedy,cpu_replay,723,4514,16.016837,,
+bilstm,full,greedy,cpu_replay,726,4524,16.047745,,
+conformer,windows,beam_only,cpu_replay,1360,4514,30.128489,,
+conformer,windows,beam_bonus_only,cpu_replay,1509,4514,33.429331,,
+conformer,windows,beam_bonus_6gram_lm,gpu_archive,1023,4514,22.662827,,
