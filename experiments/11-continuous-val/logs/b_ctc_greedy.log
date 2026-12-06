@@ -1,0 +1,1 @@
+{"condition": "b", "split": "val", "decoder": "ctc_greedy", "segments": 1, "input_samples": 1699895, "ref_chars": 4524, "pred_chars": 4461, "edits": 692, "missed": 129, "wrong": 497, "extra": 66, "CER": 15.2962, "missed_pct": 2.8515, "wrong_pct": 10.9859, "extra_pct": 1.4589}
